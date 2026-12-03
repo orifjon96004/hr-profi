@@ -1,17 +1,27 @@
-# hr_profi_uz
+# HR Profi — Flutter mobil ilova
 
-A new Flutter project.
+VaksinaHR / HR Profi platformasi uchun xodim ilovasi. Backend: `https://hr-profi.uz` (yoki sozlamadan boshqa domen).
 
-## Getting Started
+## Nima bor
 
-This project is a starting point for a Flutter application.
+- **Kirish** — `/api/auth/login` (cookie sessiya: `vh_access` / `vh_refresh`, `X-Requested-With: vaksina`, `X-Device-Id`)
+- **Mening ish kunim** — `/api/v1/mobile/my` (rozilik, start/stop, GPS nuqtalar, SOS)
+- **Telefon kamera** — `/api/v1/public/camera/{token}` (QR skaner, beat + snapshot, jonli rejim)
 
-A few resources to get you started if this is your first Flutter project:
+Hujjatlar asosi: `KAMERA-TELEFON.md`, `PLANS.md` (`mobile_tracking`), F32–F50 xodim oqimlari.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Ishga tushirish
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter run
+```
+
+Server manzilini login ekranida yoki Sozlamada o‘zgartirish mumkin.
+
+## Ruxsatlar
+
+- Android: `CAMERA`, `ACCESS_FINE_LOCATION`, `INTERNET`
+- iOS: `NSCameraUsageDescription`, `NSLocationWhenInUseUsageDescription`
+
+Xodimda `mobile.own` ruxsati bo‘lishi kerak (ko‘chma kuzatuv). Kamera stansiya ochiq token bilan ishlaydi.

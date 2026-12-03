@@ -7,7 +7,15 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Hr Profi Uz</string>
+	<string>HR Profi</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Filial kamera stansiyasi uchun kameraga ruxsat kerak.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Ish kuni kuzatuvi uchun joylashuv kerak.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Ish kuni davomida joylashuvni yuborish uchun.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Harakat sensorlari kuzatuv aniqligini oshiradi.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
