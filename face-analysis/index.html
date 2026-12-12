@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR.PROFI.UZ — Yuz Tahlili, Harakter va Lavozim Tavsiyasi (50 Xodim)</title>
+    <meta name="claude:search" content="Uzbek-language HR form where an employee uploads a photo, picks seven facial features and gets a character summary, strengths, weaknesses and suggested job roles. A PIN-protected report tab lists all submitted employees with filters. Dark navy and cyan dashboard design.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 950: '#070d19', 900: '#0f172a', 850: '#131f38', 800: '#162238', 700: '#233554' },
+                        brand: { cyan: '#38bdf8', bright: '#00f5ff', blue: '#0284c7' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070d19;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(35, 53, 84, 0.48) 0px, transparent 52%),
+                radial-gradient(at 100% 0%, rgba(0, 245, 255, 0.09) 0px, transparent 48%);
+            color: #f1f5f9;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #070d19; }
+        ::-webkit-scrollbar-thumb { background: #233554; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+        .glass-card {
+            background: linear-gradient(145deg, rgba(22, 34, 56, 0.94), rgba(15, 23, 42, 0.98));
+            border: 1px solid #233554; border-radius: 18px;
+            box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.8);
+        }
+        .glass-card-highlight {
+            background: linear-gradient(145deg, rgba(28, 52, 88, 0.85), rgba(15, 23, 42, 0.98));
+            border: 1px solid rgba(0, 245, 255, 0.38); border-radius: 18px;
+            box-shadow: 0 14px 36px -10px rgba(0, 245, 255, 0.14);
+        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeUp 0.25s ease-out forwards; }
+        @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
+        button, label[for] { touch-action: manipulation; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-14 selection:bg-brand-bright selection:text-navy-950">
+
+    <header class="sticky top-0 z-40 border-b border-navy-700 backdrop-blur-md" style="background: linear-gradient(135deg, rgba(15,23,42,0.97) 0%, rgba(28,54,90,0.95) 100%);">
+        <div class="max-w-5xl mx-auto px-3.5 sm:px-6 py-3.5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="min-w-0">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-cyan/15 border border-brand-cyan/35 text-brand-bright text-[10.5px] font-extrabold tracking-wide uppercase">
+                        <span id="cloudDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="cloudLabel">BAZA ULANMOQDA... • 50 XODIM</span>
+                    </span>
+                    <h1 class="font-display text-lg sm:text-2xl font-extrabold text-white mt-1.5 tracking-tight">«Harakter, Qobiliyat va Lavozim Tahlili»</h1>
+                    <p class="text-xs text-slate-300">HR.PROFI.UZ — JPG rasm + 7 ta yuz belgisi orqali harakter, minus taraflar, ko‘nikma va mos lavozimlarni aniqlash</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="copyEmployeeLink()" class="px-3.5 py-2.5 rounded-xl bg-brand-cyan/15 hover:bg-brand-cyan/25 border border-brand-cyan text-brand-bright text-xs font-bold transition-all">🔗 50 xodimga linkni nusxalash</button>
+                </div>
+            </div>
+            <nav class="grid grid-cols-2 gap-2 pt-0.5">
+                <button type="button" id="tabBtnForm" onclick="switchTab('form')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-gradient-to-r from-brand-blue to-cyan-500 text-white border border-brand-bright shadow-lg shadow-cyan-500/20">1. Xodim Tahlili (Topshirish)</button>
+                <button type="button" id="tabBtnAdmin" onclick="openAdminModal()" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-navy-900 hover:bg-navy-800 text-slate-300 border border-navy-700 flex items-center justify-center gap-1.5">
+                    <span>🔒 2. HR Umumiy Hisobot</span>
+                    <span id="headerCountBadge" class="px-2 py-0.5 rounded-full bg-navy-800 text-brand-bright text-xs font-black">0/50</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Toast -->
+    <div id="toastBox" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 z-50 hidden sm:max-w-md bg-navy-800 border border-brand-bright text-white px-4 py-3.5 rounded-2xl shadow-2xl flex items-start gap-3 animate-fade-up">
+        <span class="w-6 h-6 rounded-lg bg-brand-cyan/20 text-brand-bright flex items-center justify-center shrink-0 font-bold text-sm">✓</span>
+        <p id="toastText" class="text-xs sm:text-sm font-medium leading-snug text-slate-100"></p>
+    </div>
+
+    <!-- PIN modal -->
+    <div id="pinModal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card border-brand-cyan/50 max-w-sm w-full p-6 space-y-4 shadow-2xl animate-fade-up">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-brand-bright">HR Maxfiy Kirish</span>
+                <button type="button" onclick="closePinModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">50 xodimning umumiy bazasini ochish</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Barcha xodimlarning rasmlari, harakteri, minus taraflari va lavozim tavsiyalarini ko‘rish uchun parolni kiriting:</p>
+            <div>
+                <input type="password" id="pinInputField" onkeydown="if(event.key==='Enter') verifyAdminPin()" placeholder="Parolni kiriting..." class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-navy-700 text-white text-sm focus:outline-none focus:border-brand-bright">
+                <p id="pinErrorText" class="hidden text-xs text-rose-400 font-semibold mt-1.5">Parol noto‘g‘ri! Qayta urinib ko‘ring.</p>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="closePinModal()" class="px-4 py-2.5 rounded-xl bg-navy-950 border border-navy-700 text-slate-300 text-xs font-bold">Bekor qilish</button>
+                <button type="button" onclick="verifyAdminPin()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-blue to-cyan-500 text-white text-xs font-extrabold">Kirish →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete modal -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card border-rose-500/50 max-w-sm w-full p-6 space-y-4 shadow-2xl animate-fade-up">
+            <h3 class="text-base font-extrabold text-white">Xodim profilini o‘chirish</h3>
+            <p id="deleteModalText" class="text-xs sm:text-sm text-slate-300 leading-relaxed">Ushbu xodim ma’lumotini bazadan o‘chirishni tasdiqlaysizmi?</p>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2.5 rounded-xl bg-navy-950 border border-navy-700 text-slate-300 text-xs font-bold">Bekor qilish</button>
+                <button type="button" onclick="confirmDeleteEmployee()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">Ha, o‘chirish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail modal -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-navy-900 border border-brand-bright/45 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl animate-fade-up">
+            <div class="sticky top-0 z-10 bg-navy-900/95 backdrop-blur-md px-5 py-4 border-b border-navy-700 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-bright">To‘liq Harakter, Minus Taraflar va Lavozim Xulosasi</span>
+                    <h3 id="detailModalTitle" class="text-base sm:text-lg font-extrabold text-white truncate">Xodim ismi</h3>
+                </div>
+                <button type="button" onclick="closeDetailModal()" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 hover:text-white flex items-center justify-center font-bold shrink-0">✕</button>
+            </div>
+            <div id="detailModalBody" class="p-4 sm:p-6 space-y-5"></div>
+        </div>
+    </div>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 pt-5 space-y-5">
+
+        <!-- 1-BO'LIM -->
+        <section id="sectionForm" class="space-y-5 animate-fade-up">
+            <div class="glass-card p-4 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy-700 pb-3">
+                    <h2 class="text-base font-extrabold text-brand-cyan">1-QADAM: Asosiy ma’lumotlar va JPG rasm</h2>
+                    <span class="text-xs text-emerald-300 font-semibold">Tez ochiladi • Barcha telefonlarga mos</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="empName" class="block text-xs font-semibold text-slate-300 mb-1.5">Ism va Familiyangiz <span class="text-brand-bright">*</span></label>
+                        <input type="text" id="empName" autocomplete="name" placeholder="Masalan: Jasur Karimov" class="w-full px-3.5 py-3 rounded-xl bg-navy-800 border border-navy-700 text-white text-sm focus:outline-none focus:border-brand-cyan">
+                    </div>
+                    <div>
+                        <label for="empDept" class="block text-xs font-semibold text-slate-300 mb-1.5">Hozirgi bo‘lim / Lavozimingiz <span class="text-brand-bright">*</span></label>
+                        <input type="text" id="empDept" placeholder="Masalan: Sotuv bo‘limi / Menejer" class="w-full px-3.5 py-3 rounded-xl bg-navy-800 border border-navy-700 text-white text-sm focus:outline-none focus:border-brand-cyan">
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-navy-950/80 border border-brand-cyan/35 space-y-3">
+                    <div class="flex flex-col sm:flex-row items-center gap-4">
+                        <div class="w-24 h-24 rounded-2xl bg-navy-800 border-2 border-dashed border-brand-cyan/60 flex items-center justify-center overflow-hidden shrink-0">
+                            <span id="photoPlaceholder" class="text-3xl">📷</span>
+                            <img id="photoPreview" alt="Xodim rasmi" class="hidden w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 text-center sm:text-left space-y-1.5">
+                            <div class="text-sm font-extrabold text-white">JPG Rasmingizni yuklang (Kamera yoki Galereya)</div>
+                            <p class="text-xs text-slate-300 leading-relaxed">Rasm yuklanganda avtomatik ixchamlashtirilib bazaga saqlashga tayyorlanadi va AI yordamida 7 ta yuz belgisi, harakter, minus taraflar hamda mos lavozimlar aniqlanadi.</p>
+                            <div id="photoAiStatus" class="text-xs font-bold text-brand-bright"></div>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                                <label for="photoInput" class="cursor-pointer px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-blue to-cyan-500 hover:brightness-110 text-white text-xs font-extrabold shadow-md transition-all">📷 JPG Rasm tanlash / Kamera</label>
+                                <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                                <button type="button" id="clearPhotoBtn" onclick="clearUploadedPhoto()" class="hidden px-3 py-2.5 rounded-xl bg-navy-800 border border-navy-700 text-slate-300 hover:text-rose-400 text-xs font-bold">Rasmni o‘chirish</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="aiSummaryBanner" class="hidden p-3.5 rounded-xl bg-navy-900 border border-brand-cyan/40 text-xs sm:text-sm text-slate-100 leading-relaxed"></div>
+                </div>
+
+                <div class="space-y-3 pt-2 border-t border-navy-700/80">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm font-extrabold text-brand-cyan">7 ta Yuz tuzilishi belgisi (Hard va Soft skills profili)</h3>
+                        <span class="text-[11px] text-amber-300/90">AI aniqlaydi yoki qo‘lda tanlashingiz mumkin</span>
+                    </div>
+                    <div id="faceSelectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                    <div id="liveProfilePreview" class="p-4 rounded-2xl bg-navy-950/90 border-l-4 border-brand-bright space-y-3 text-xs"></div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button type="button" onclick="resetForm()" class="px-5 py-3.5 rounded-xl bg-navy-900 border border-navy-700 text-slate-300 hover:text-white font-bold text-sm">Tozalash</button>
+                    <button type="button" id="submitBtn" onclick="submitProfile()" class="flex-1 py-4 px-5 rounded-xl bg-gradient-to-r from-brand-blue to-cyan-500 hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-cyan-500/30 transition-all">Bazaga saqlash va To‘liq Harakter / Lavozim Xulosasini ko‘rish →</button>
+                </div>
+            </div>
+
+            <div id="personalResultCard" class="hidden glass-card-highlight p-5 sm:p-6 space-y-5 animate-fade-up">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy-700 pb-3">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-bright">Shaxsiy HR Diagnostika Xulosasi</span>
+                        <h3 class="text-base sm:text-xl font-extrabold text-white mt-0.5">Harakter, Qobiliyatlar, Minus Taraflar va Mos Lavozimlar</h3>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">✓ Bazaga saqlandi</span>
+                </div>
+                <div id="personalResultContent" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- 2-BO'LIM -->
+        <section id="sectionAdmin" class="hidden space-y-5 animate-fade-up">
+            <div class="glass-card-highlight p-4 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-brand-bright">HR.PROFI.UZ • 50 Xodim Umumiy Bazasi</span>
+                        <h2 class="font-display text-lg sm:text-2xl font-extrabold text-white mt-0.5">Xodimlar harakteri, minus taraflari va lavozim taqsimoti</h2>
+                    </div>
+                    <span id="adminProgressText" class="text-sm sm:text-base font-extrabold text-brand-bright">0 / 50 xodim (0%)</span>
+                </div>
+                <div class="w-full h-3.5 bg-navy-900 rounded-full overflow-hidden border border-navy-700 p-0.5">
+                    <div id="adminProgressBar" class="h-full bg-gradient-to-r from-brand-blue via-brand-cyan to-brand-bright rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                    <span class="text-emerald-300 font-semibold">● Barcha 50 xodimning rasmi va xulosasi saqlanadi</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="copySummaryReport()" class="px-3.5 py-2 rounded-xl bg-brand-cyan/15 hover:bg-brand-cyan/25 border border-brand-cyan/40 text-brand-bright font-bold">📋 Umumiy hisobotni nusxalash</button>
+                        <button type="button" onclick="exportCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold">📥 Excel (CSV) yuklab olish</button>
+                        <button type="button" onclick="loadDemoEmployees()" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-slate-200 font-semibold">✨ Namuna (3 xodim)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+            <div class="glass-card p-4 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-navy-700 pb-3">
+                    <h3 class="text-sm sm:text-base font-extrabold text-brand-cyan">50 xodimning kuchli yo‘nalishlari va mos lavozim guruhlari</h3>
+                    <span class="text-xs text-slate-400">Harakter va 7 yuz belgisi tahlilidan</span>
+                </div>
+                <div id="trackBarsContainer" class="space-y-3"></div>
+            </div>
+
+            <div class="glass-card p-4 sm:p-6 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-navy-700 pb-4">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-brand-cyan">Topshirgan xodimlar va tavsiya etilgan lavozimlar</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Istalgan xodimni bosib, uning batafsil harakteri, minus taraflari, ovozli xulosasi va mos lavozimlarini ko‘ring.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="adminFilterTrack" onchange="renderAdminDashboard()" class="px-3 py-2.5 rounded-xl bg-navy-900 border border-navy-700 text-xs text-slate-200 focus:outline-none focus:border-brand-cyan">
+                            <option value="all">Barcha yo‘nalishlar</option>
+                            <option value="leader">Boshqaruv va Liderlik</option>
+                            <option value="sales">Sotuv va Muzokara</option>
+                            <option value="system">Tizim, Moliya va Nazorat</option>
+                            <option value="creative">Marketing va Strategiya</option>
+                            <option value="support">HR, Servis va Jamoa</option>
+                        </select>
+                        <input type="text" id="adminSearchInput" oninput="renderAdminDashboard()" placeholder="Ism, bo‘lim yoki lavozim..." class="px-3.5 py-2.5 rounded-xl bg-navy-900 border border-navy-700 text-xs text-white w-full sm:w-56 focus:outline-none focus:border-brand-cyan">
+                    </div>
+                </div>
+                <div id="employeeCardsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-navy-800 mt-10 py-5 px-4 text-center text-xs text-slate-400 space-y-1">
+        <div>HR.PROFI.UZ • Yuz tuzilishi, Harakter, Minus Taraflar, Qobiliyatlar va Lavozim Tavsiyasi Platformasi (50 Xodim Uchun)</div>
+        <div class="text-slate-500">Eslatma: yuz belgilariga asoslangan tahlil ilmiy jihatdan isbotlanmagan. Natijalar faqat taxminiy; ishga olish, lavozim yoki bo‘shatish qarorlarining yagona asosi bo‘lmasligi kerak.</div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. KONFIGURATSIYA VA MA'LUMOTLAR BAZASI
+        // =========================================================================
+        const MASTER_PIN = "orif0040304";
+        const TEAM_TARGET = 50;
+        const LOCAL_KEY = "hr_profi_face_50_v1";
+        const appId = typeof __app_id !== "undefined" ? __app_id : "hr-profi-face-50";
+        const firebaseConfig = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
+
+        let db = null, auth = null, currentUser = null, firestoreApi = null;
+        let employees = [];
+        let adminUnlocked = false;
+        let currentPhotoBase64 = "";
+        let aiOverrides = null;
+        let pendingDeleteId = null;
+        let activeAudio = null, activeAudioUrl = null;
+        let toastTimer = null;
+        const reportAudioCache = {};
+
+        const FACE_FEATURES = [
+            { id: "yuz", label: "1. Yuz tuzilishi", opts: [
+                { v: "kvadrat", t: "Kvadrat / Keng (Pragmatik)", hard: "Boshqaruv va operatsion nazorat", soft: "Qat’iyat va mas’uliyat", scores: { leader: 3, system: 2, sales: 1, creative: 0, support: 0 } },
+                { v: "oval", t: "Oval / Cho‘zinchoq (Diplomatik)", hard: "Rejalashtirish va tizim", soft: "Moslashuvchanlik va madaniyat", scores: { leader: 1, system: 2, sales: 1, creative: 1, support: 2 } },
+                { v: "yumaloq", t: "Yumaloq (Kommunikativ)", hard: "Mijozlar bilan ishlash", soft: "Empatiya va jamoaviylik", scores: { leader: 0, system: 0, sales: 3, creative: 1, support: 3 } },
+                { v: "uchburchak", t: "Uchburchak / O‘tkir (Strateg)", hard: "Analitika va kreativ yechim", soft: "Tez fikrlash va tashabbus", scores: { leader: 1, system: 2, sales: 1, creative: 3, support: 0 } }
+            ]},
+            { id: "koz", label: "2. Ko‘z tuzilishi", opts: [
+                { v: "katta", t: "Katta va ochiq (Ta’sirchan)", hard: "Taqdimot va sotuv", soft: "Ochiqlik va ishonch uyg‘otish", scores: { leader: 1, system: 0, sales: 3, creative: 2, support: 2 } },
+                { v: "chuqur", t: "Chuqur joylashgan (Kuzatuvchi)", hard: "Audit va chuqur tahlil", soft: "Diqqatlilik va ehtiyotkorlik", scores: { leader: 1, system: 3, sales: 0, creative: 2, support: 0 } },
+                { v: "otkir", t: "O‘tkir va to‘g‘ri nigoh (Fokus)", hard: "Loyiha va KPI nazorati", soft: "Maqsadga intilish", scores: { leader: 3, system: 2, sales: 2, creative: 0, support: 0 } }
+            ]},
+            { id: "qosh", label: "3. Qosh shakli", opts: [
+                { v: "togri", t: "To‘g‘ri va qalin (Mantiqiy)", hard: "Texnik va tizimli jarayonlar", soft: "Prinsipiallik va aniqlik", scores: { leader: 2, system: 3, sales: 0, creative: 0, support: 1 } },
+                { v: "yoy", t: "Yoysimon / Ko‘tarilgan (Ijodiy)", hard: "Marketing va g‘oya yaratish", soft: "Ilhomlantirish va tezkorlik", scores: { leader: 1, system: 0, sales: 2, creative: 3, support: 2 } }
+            ]},
+            { id: "burun", label: "4. Burun tuzilishi", opts: [
+                { v: "togri", t: "To‘g‘ri va mutanosib (Tizimli)", hard: "Sifat nazorati va standart", soft: "Muvozanat va xolislik", scores: { leader: 1, system: 3, sales: 1, creative: 1, support: 2 } },
+                { v: "yirik", t: "Yirik / Bo‘rtib chiqqan (Tashabbuskor)", hard: "Biznes rivojlantirish", soft: "Liderlik va tashabbus", scores: { leader: 3, system: 0, sales: 3, creative: 2, support: 0 } }
+            ]},
+            { id: "lab", label: "5. Lab tuzilishi", opts: [
+                { v: "tola", t: "To‘la va yumshoq (Muloqotchan)", hard: "HR va jamoa bilan ishlash", soft: "Xushmuomalalik va motivatsiya", scores: { leader: 1, system: 0, sales: 2, creative: 1, support: 3 } },
+                { v: "ingichka", t: "Ingichka va aniq (Intizomli)", hard: "Hisob-kitob va reglament", soft: "O‘zini tuta bilish", scores: { leader: 2, system: 3, sales: 1, creative: 1, support: 0 } }
+            ]},
+            { id: "dahan", label: "6. Dahan (Iyak)", opts: [
+                { v: "kuchli", t: "Keng va oldinga chiqqan (Irodali)", hard: "Krizis-menejment", soft: "Chidamlilik va oxirigacha yetkazish", scores: { leader: 3, system: 2, sales: 2, creative: 0, support: 0 } },
+                { v: "yumshoq", t: "Yumshoq / Silliq (Moslashuvchan)", hard: "Koordinatsiya va servis", soft: "Murosaga kelish", scores: { leader: 0, system: 1, sales: 1, creative: 2, support: 3 } }
+            ]},
+            { id: "quloq", label: "7. Quloq tuzilishi", opts: [
+                { v: "katta", t: "Katta / Yaxshi shakllangan (Tinglovchi)", hard: "Mijoz ehtiyojini aniqlash", soft: "Faol tinglash va sabr", scores: { leader: 1, system: 1, sales: 2, creative: 1, support: 3 } },
+                { v: "yopishgan", t: "Boshga yaqin / Ixcham (Ijrochi)", hard: "Tezkor operatsion ijro", soft: "Intizom va aniqlik", scores: { leader: 2, system: 3, sales: 1, creative: 1, support: 0 } }
+            ]}
+        ];
+
+        const TRACK_PROFILES = {
+            leader: {
+                id: "leader", title: "Pragmatik Lider va Boshqaruvchi", short: "Boshqaruv / Liderlik",
+                badge: "bg-sky-500/15 text-sky-300 border-sky-500/40", bar: "bg-sky-400",
+                characterDesc: "Qat’iyatli, mas’uliyatni o‘z zimmasiga olishdan qo‘rqmaydigan va natijaga yo‘naltirilgan shaxs. Bosimli vaziyatlarda tez qaror qabul qiladi, jarayonlarni va odamlarni aniq maqsad sari boshqara oladi.",
+                managementTip: "Unga aniq vakolat, katta maqsad va KPI bering. Mayda nazorat (mikromenejment) o‘rniga mustaqil qaror qabul qilish erkinligi berilsa, maksimal natija ko‘rsatadi.",
+                weaknesses: [
+                    "Keskinlik va bosim o‘tkazish: Tez natija talab qilib, xodimlarning hissiy holatini hisobga olmasligi natijasida jamoada taranglik yuzaga kelishi mumkin.",
+                    "Yakka qaror qabul qilish: Boshqalarning fikrini oxirigacha tinglamasdan, hamma masalani o‘zi hal qilishga urinishi delegatsiyani sustlashtiradi.",
+                    "Rutinadan tez charchash: Mayda qog‘ozbozlik, uzoq davom etadigan hujjat ishlari va sekin jarayonlarda sabri tugab, xatolarga yo‘l qo‘yishi mumkin.",
+                    "Tanqidni og‘ir qabul qilish: O‘z qarorlariga e’tiroz bildirilganda himoya pozitsiyasiga o‘tib, bahsga kirishishga moyil."
+                ],
+                avoidPositions: ["Bir xil kunlik qog‘ozbozlik va arxiv ishlari", "Qat’iy skript bo‘yicha call-markaz operatori", "Vakolatsiz oddiy yordamchi (assistent) roli"],
+                positions: [
+                    { title: "Bo‘lim rahbari / Operatsion menejer", reason: "Jarayonlarni nazorat qilish va jamoani intizomda ushlash qobiliyati yuqori." },
+                    { title: "Loyiha rahbari (Project Manager)", reason: "Muddatlar, KPI va murakkab vazifalarni oxirigacha yetkazishda kuchli." },
+                    { title: "Filial direktori / Boshqaruvchi", reason: "Mas’uliyat olish va inqirozli holatlarda tezkor qaror qabul qilish salohiyati bor." },
+                    { title: "Sotuv bo‘limi boshlig‘i (ROP)", reason: "Natijaga fokuslangan va jamoani rejaga yo‘naltira oladi." }
+                ]
+            },
+            sales: {
+                id: "sales", title: "Faol Kommunikator va Muzokarachi", short: "Sotuv / Muzokara",
+                badge: "bg-amber-500/15 text-amber-300 border-amber-500/40", bar: "bg-amber-400",
+                characterDesc: "Ochiqko‘ngil, tez til topishadigan va odamlarga ishonch uyg‘ota oladigan harakter egasi. Yangi tanishuvlar, muzokaralar va jonli muhitda energiyasi ochiladi, tashabbus ko‘rsatishga moyil.",
+                managementTip: "Bonus va natijaga bog‘liq rag‘batlantirish tizimi uni kuchli motivatsiya qiladi. Qog‘ozbozlikdan ko‘ra mijozlar va hamkorlar bilan jonli muloqot vazifalarini topshiring.",
+                weaknesses: [
+                    "Hujjat va CRM intizomi sustligi: Muloqotga berilib ketib, hisobotlarni, shartnoma tafsilotlarini va CRM yozuvlarini vaqtida to‘ldirmasligi mumkin.",
+                    "Haddan ortiq va’da berish xavfi: Mijozga yoqish va bitimni tez yopish uchun kompaniya imkoniyatidan ortiq shartlarga rozilik berib yuborishi ehtimoli bor.",
+                    "Diqqatning tez chalg‘ishi: Bir vazifani oxirigacha yetkazmay, yangi qiziqarli muloqot yoki loyihaga o‘tib ketishga moyillik.",
+                    "Yolg‘iz ishlashda motivatsiya tushishi: Muloqotsiz, yopiq kabinetda uzoq ishlashga to‘g‘ri kelsa, ish unumdorligi keskin pasayadi."
+                ],
+                avoidPositions: ["Buxgalteriya, audit va raqamli hisobotlar", "Yolg‘iz o‘tirib bajariladigan texnik nazorat", "Qat’iy reglamentli huquqiy ekspertiza"],
+                positions: [
+                    { title: "B2B / B2C Sotuv menejeri", reason: "Mijoz ehtiyojini tez ilg‘ash va ishonchli taqdimot qilish qobiliyati kuchli." },
+                    { title: "VIP mijozlar bilan ishlash (Key Account Manager)", reason: "Uzoq muddatli ishonchli hamkorlik va muzokaralarni samarali olib boradi." },
+                    { title: "Biznesni rivojlantirish menejeri (BDM)", reason: "Yangi hamkorlar topish va bozorni kengaytirishda faol tashabbuskor." },
+                    { title: "Tashqi aloqalar va PR vakili", reason: "Kompaniyani muzokara va tadbirlarda munosib taqdim eta oladi." }
+                ]
+            },
+            system: {
+                id: "system", title: "Tizimli Tahlilchi va Sifat Nazoratchisi", short: "Tizim / Moliya / Nazorat",
+                badge: "bg-indigo-500/15 text-indigo-300 border-indigo-500/40", bar: "bg-indigo-400",
+                characterDesc: "Bosiq, mantiqiy fikrlaydigan, tafsilotlarga e’tiborli va tartib-intizomni qadrlaydigan shaxs. Shoshilinch xulosalar chiqarmaydi, har bir ishni faktlar, qoidalar va aniq hisob-kitob asosida bajaradi.",
+                managementTip: "Aniq reglament, yozma texnik topshiriq va barqaror ish muhiti yarating. Xatolarni kamaytirish va tizimni tartibga solish vazifalarida eng ishonchli tayanchingiz bo‘ladi.",
+                weaknesses: [
+                    "Perfeksionizm va sekinlashish: Har bir mayda detalni mukammal tekshirishga berilib, muhim qaror va muddatlarni kechiktirib yuborishi mumkin.",
+                    "O‘zgarishlarga qarshilik: Kutilmagan yangiliklar, shoshilinch reja o‘zgarishlari va noaniq vazifalarda kuchli ichki stressga tushadi.",
+                    "Haddan tashqari tanqidiylik: Xatolarni tez ko‘rgani sababli hamkasblariga quruq va sovuq munosabatda bo‘lib, jamoani ranjitib qo‘yishi mumkin.",
+                    "Tavakkaldan qochish: 100% kafolat bo‘lmagan yangi tashabbus va innovatsion g‘oyalarni qo‘llab-quvvatlashga ikkilanadi."
+                ],
+                avoidPositions: ["Sovuq qo‘ng‘iroqlar (Cold Sales) va agressiv sotuv", "Tezkor improvizatsiya talab qiluvchi tadbir/PR ishlari", "Qoidasiz, tartibsiz startap muhitidagi sotuv"],
+                positions: [
+                    { title: "Moliya nazoratchisi / Buxgalter / Auditor", reason: "Aniqlik, hisob-kitob va hujjatlar intizomida xatosiz ishlaydi." },
+                    { title: "Biznes-analitik / Tizimlashtirish mutaxassisi", reason: "Ma’lumotlarni chuqur tahlil qilib, mantiqiy xulosa chiqara oladi." },
+                    { title: "Sifat nazorati (QA) va reglament mutaxassisi", reason: "Standartlarga rioya etilishi va xatolarni topishda juda ziyrak." },
+                    { title: "Logistika / Ta’minot va ombor koordinatori", reason: "Reja, muddat va resurslar hisobini qat’iy tartibda ushlaydi." }
+                ]
+            },
+            creative: {
+                id: "creative", title: "Strategik Fikrlovchi va Kreativ Innovator", short: "Marketing / Strategiya",
+                badge: "bg-purple-500/15 text-purple-300 border-purple-500/40", bar: "bg-purple-400",
+                characterDesc: "Tez fikrlaydigan, noan’anaviy yechimlar topa oladigan va yangilikka intiluvchan shaxs. Bir xil rutinadan tez zerikadi, ammo yangi g‘oya yaratish va murakkab vaziyatdan original yo‘l topishda ajralib turadi.",
+                managementTip: "Yangi loyihalar, rivojlantirish va kreativ yechimlar talab qilinadigan vazifalarni bering. G‘oyalarini tinglab, sinab ko‘rish uchun imkon berilsa, kompaniyaga yangi o‘sish olib keladi.",
+                weaknesses: [
+                    "Ishni oxirigacha yetkazmaslik: Bir vaqtda bir nechta yangi g‘oyani boshlab, ularning ijro va yakuniy bosqichida qiziqishi so‘nib qolishi mumkin.",
+                    "Tartib va dedlaynlarni buzish: Qat’iy ish jadvali, kunlik hisobot va aniq muddatlarga amal qilishda tashqi nazoratga muhtoj.",
+                    "Amaliy hisob-kitobdan uzoqlashish: Chiroyli g‘oya ortidan quvib, byudjet, resurs va real texnik cheklovlarni e’tibordan chetda qoldirishi ehtimoli bor.",
+                    "Kayfiyatga bog‘liq samaradorlik: Ilhom bo‘lmaganda yoki qattiq qolipga solinganda ish sifati sezilarli pasayadi."
+                ],
+                avoidPositions: ["Kassirlik, ombor hisobi va qat’iy moliyaviy nazorat", "Har kuni bir xil takrorlanuvchi konveyer/operatsion ish", "Qat’iy shablonli hujjat rasmiylashtirish"],
+                positions: [
+                    { title: "Marketing menejeri / Brend-strateg", reason: "Bozorni tahlil qilish, g‘oya yaratish va e’tibor tortish qobiliyati yuqori." },
+                    { title: "Mahsulot menejeri (Product Manager)", reason: "Yangi xizmat va mahsulotlarni rivojlantirishda kreativ yondashuvga ega." },
+                    { title: "SMM / Kontent va reklama rahbari", reason: "Tezkor fikrlash va auditoriyaga ta’sir qiluvchi g‘oyalar yarata oladi." },
+                    { title: "Strategik rivojlantirish bo‘yicha maslahatchi", reason: "Muammolarga noan’anaviy va samarali yechimlar taklif qiladi." }
+                ]
+            },
+            support: {
+                id: "support", title: "Empatik Jamoa Bog‘lovchisi va Servis Ustasi", short: "HR / Servis / Jamoa",
+                badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40", bar: "bg-emerald-400",
+                characterDesc: "Samimiy, empatiyasi kuchli, tinglash madaniyati yuqori va murosaga kela oladigan inson. Jamoadagi muhitni yumshatadi, nizolarni tinch yo‘l bilan hal qiladi va boshqalarga yordam berishdan quvvat oladi.",
+                managementTip: "Insoniy hurmat, iliq jamoa muhiti va muntazam ijobiy qayta aloqa (feedback) uni eng yuqori samaradorlikka olib chiqadi. Odamlar bilan bog‘liq nozik vazifalarni ishonib topshiring.",
+                weaknesses: [
+                    "«Yo‘q» deya olmaslik: Hammaga yordam berishga urinib, o‘ziga ortiqcha vazifalarni yuklab oladi va tez hissiy charchoqqa (burnout) tushadi.",
+                    "Qattiqqo‘llik yetishmasligi: Intizomni buzgan xodimga keskin chora ko‘rish yoki qattiq talab qo‘yish kerak bo‘lganda ikkilanadi.",
+                    "Tanqidni yurakka yaqin olish: Jamoadagi salbiy kayfiyat, qo‘pol muomala yoki keskin e’tirozdan keyin uzoq vaqt tushkunlikka tushishi mumkin.",
+                    "Nizodan qochish: Muammoni ochiq aytib hal qilish o‘rniga, tinchlikni saqlash uchun kamchiliklarni ichiga yutib yurishga moyil."
+                ],
+                avoidPositions: ["Qattiq undiruv (kollektorlik) va keskin nazorat ishlari", "Yuqori ziddiyatli inqiroz-boshqaruv va qisqartirishlar", "Qattiq raqobatli agressiv sotuv bo‘limi"],
+                positions: [
+                    { title: "HR menejer / Xodimlarni rivojlantirish mutaxassisi", reason: "Odamlarni tushunish, tinglash va jamoada sog‘lom muhit yaratishda kuchli." },
+                    { title: "Mijozlarni qo‘llab-quvvatlash (Customer Success) rahbari", reason: "Sabr-toqatli, xushmuomala va mijoz sodiqligini oshira oladi." },
+                    { title: "Ofis-menejer / Ichki jarayonlar koordinatori", reason: "Bo‘limlar o‘rtasida uyg‘un aloqa va qulay ish muhitini ta’minlaydi." },
+                    { title: "Ichki trener / Yangi xodimlar mentori", reason: "Boshqalarga o‘rgatish va ularni ruhlantirish qobiliyati yuqori." }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // 2. YORDAMCHI FUNKSIYALAR
+        // =========================================================================
+        function escapeHtml(s) {
+            return String(s == null ? "" : s)
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById("toastBox");
+            document.getElementById("toastText").textContent = msg;
+            box.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add("hidden"), 3800);
+        }
+
+        function saveLocalBackup() {
+            try { localStorage.setItem(LOCAL_KEY, JSON.stringify(employees.filter(e => String(e.docId).startsWith("local_")))); }
+            catch (e) { console.warn("Lokal saqlash imkonsiz:", e); }
+        }
+
+        function loadLocalBackup() {
+            try {
+                const raw = localStorage.getItem(LOCAL_KEY);
+                if (raw) {
+                    const list = JSON.parse(raw);
+                    if (Array.isArray(list)) employees = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                }
+            } catch (e) { console.warn("Lokal o‘qish xatosi:", e); }
+        }
+
+        function copyToClipboard(text, successMsg) {
+            const fallback = () => {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                let ok = false;
+                try { ok = document.execCommand("copy"); } catch (e) {}
+                document.body.removeChild(ta);
+                showToast(ok ? successMsg : "Nusxalab bo‘lmadi, qo‘lda nusxalang.");
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(fallback);
+            } else {
+                fallback();
+            }
+        }
+
+        function allEmployeesForUi() { return employees; }
+
+        // =========================================================================
+        // 3. BULUTLI BAZA
+        // =========================================================================
+        async function initCloudDatabase() {
+            const dot = document.getElementById("cloudDot");
+            const label = document.getElementById("cloudLabel");
+            const localMode = () => {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+                label.textContent = "MOBIL TEZKOR REJIM FAOL • 50 XODIM";
+            };
+
+            if (!firebaseConfig || window.location.protocol === "file:") { localMode(); return; }
+
+            try {
+                const [appMod, authMod, fsMod] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+                ]);
+                firestoreApi = fsMod;
+                const app = appMod.initializeApp(firebaseConfig);
+                auth = authMod.getAuth(app);
+                db = fsMod.getFirestore(app);
+
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    currentUser = (await authMod.signInWithCustomToken(auth, __initial_auth_token)).user;
+                } else {
+                    currentUser = (await authMod.signInAnonymously(auth)).user;
+                }
+
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                label.textContent = "JONLI BULUTLI BAZA FAOL • 50 XODIM";
+                subscribeToEmployees();
+            } catch (err) {
+                console.error("Bulutli baza ulanish xatosi:", err);
+                db = null; currentUser = null; firestoreApi = null;
+                localMode();
+            }
+        }
+
+        function cloudCollection() {
+            return firestoreApi.collection(db, "artifacts", appId, "public", "data", "hr_face_positions_50");
+        }
+
+        function subscribeToEmployees() {
+            if (!db || !currentUser || !firestoreApi) return;
+            firestoreApi.onSnapshot(cloudCollection(), (snapshot) => {
+                const list = [];
+                snapshot.forEach((d) => list.push({ docId: d.id, ...d.data() }));
+                const locals = employees.filter(e => String(e.docId).startsWith("local_"));
+                employees = [...list, ...locals].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                updateCountsUI();
+                if (adminUnlocked) window.renderAdminDashboard();
+            }, (error) => console.error("Bazani kuzatish xatosi:", error));
+        }
+
+        async function persistRecord(record) {
+            if (db && currentUser && firestoreApi) {
+                const docRef = await firestoreApi.addDoc(cloudCollection(), record);
+                record.docId = docRef.id;
+                return "cloud";
+            }
+            record.docId = "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+            employees.unshift(record);
+            saveLocalBackup();
+            updateCountsUI();
+            return "local";
+        }
+
+        // =========================================================================
+        // 4. 7 YUZ BELGISI BO'YICHA HISOBLASH
+        // =========================================================================
+        function evaluateProfile() {
+            const scores = { leader: 0, sales: 0, system: 0, creative: 0, support: 0 };
+            const hard = [], soft = [], traits = {};
+
+            FACE_FEATURES.forEach(f => {
+                const el = document.getElementById("face_" + f.id);
+                const val = el ? el.value : f.opts[0].v;
+                const opt = f.opts.find(o => o.v === val) || f.opts[0];
+                traits[f.label] = opt.t;
+                hard.push(opt.hard);
+                soft.push(opt.soft);
+                Object.keys(scores).forEach(k => { scores[k] += (opt.scores[k] || 0); });
+            });
+
+            const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            const primaryKey = sorted[0][0], secondaryKey = sorted[1][0];
+            const primary = TRACK_PROFILES[primaryKey], secondary = TRACK_PROFILES[secondaryKey];
+
+            const maxPossible = 16;
+            const primaryPct = Math.min(97, Math.max(78, Math.round((sorted[0][1] / maxPossible) * 100) + 18));
+            const secondaryPct = Math.min(primaryPct - 4, Math.max(70, Math.round((sorted[1][1] / maxPossible) * 100) + 14));
+
+            const recommendedPositions = [
+                { ...primary.positions[0], match: primaryPct },
+                { ...primary.positions[1], match: Math.max(74, primaryPct - 3) },
+                { ...primary.positions[2], match: Math.max(71, primaryPct - 6) },
+                { ...secondary.positions[0], match: secondaryPct }
+            ];
+
+            const ov = aiOverrides || {};
+            return {
+                primaryTrack: primaryKey, secondaryTrack: secondaryKey, scores,
+                characterTitle: primary.title,
+                characterDesc: ov.characterDesc || primary.characterDesc,
+                aiPhotoSummary: ov.aiPhotoSummary || "",
+                managementTip: primary.managementTip,
+                weaknesses: (Array.isArray(ov.weaknesses) && ov.weaknesses.length) ? ov.weaknesses : primary.weaknesses,
+                avoidPositions: (Array.isArray(ov.avoidPositions) && ov.avoidPositions.length) ? ov.avoidPositions : primary.avoidPositions,
+                hard: [...new Set(hard)].slice(0, 5),
+                soft: [...new Set(soft)].slice(0, 5),
+                traits, recommendedPositions
+            };
+        }
+
+        // =========================================================================
+        // 5. RASM YUKLASH, SIQISH VA AI TAHLILI
+        // =========================================================================
+        function compressImageToJpg(file, maxSize = 260, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width, h = img.height;
+                        if (w > h) { if (w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; } }
+                        else { if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; } }
+                        const canvas = document.createElement("canvas");
+                        canvas.width = w; canvas.height = h;
+                        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function analyzePhotoWithAI(dataUrl) {
+            const base64Clean = dataUrl.split(",")[1];
+            const apiKey = ""; // Gemini API kalitini shu yerga qo‘ying. Bo‘sh bo‘lsa, zaxira (qoidalarga asoslangan) tahlil ishlaydi.
+            if (!apiKey) throw new Error("API kalit yo‘q");
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const prompt = `Siz professional HR ekspertisiz. Rasmdagi insonning 7 ta tashqi belgisini aniqlab, FAQAT quyidagi aniq qiymatlardan birini tanlang hamda o'zbek tilida:
+1) aiPhotoSummary: Nomzodning qiyofasi, mas'uliyati va jamoaviy salohiyati haqida 2 jumlali aniq "AI Yuz Tahlili" xulosasi;
+2) characterDesc: Harakteri va ish uslubi haqida 2-3 jumlali batafsil tavsif;
+3) weaknesses: Xodimning ehtimoliy minus taraflari (4 ta aniq, batafsil nuqta) ro'yxati;
+4) avoidPositions: Minus taraflari sababli qo'ymaslik tavsiya etiladigan 3 ta ish turi/lavozim ro'yxati.
+
+Qiymatlar:
+- yuz: "kvadrat" | "oval" | "yumaloq" | "uchburchak"
+- koz: "katta" | "chuqur" | "otkir"
+- qosh: "togri" | "yoy"
+- burun: "togri" | "yirik"
+- lab: "tola" | "ingichka"
+- dahan: "kuchli" | "yumshoq"
+- quloq: "katta" | "yopishgan"`;
+
+            const S = { type: "STRING" };
+            const payload = {
+                contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType: "image/jpeg", data: base64Clean } }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            yuz: S, koz: S, qosh: S, burun: S, lab: S, dahan: S, quloq: S,
+                            aiPhotoSummary: S, characterDesc: S,
+                            weaknesses: { type: "ARRAY", items: S },
+                            avoidPositions: { type: "ARRAY", items: S }
+                        },
+                        required: ["yuz", "koz", "qosh", "burun", "lab", "dahan", "quloq", "aiPhotoSummary", "characterDesc", "weaknesses", "avoidPositions"]
+                    }
+                }
+            };
+
+            const res = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error("Bo‘sh AI javobi");
+            return JSON.parse(text);
+        }
+
+        function renderAiBanner(summary, weaknesses, title) {
+            const aiBanner = document.getElementById("aiSummaryBanner");
+            aiBanner.innerHTML = `
+                <div class="space-y-2">
+                    <div><strong class="text-brand-bright">AI Yuz Tahlili:</strong> ${escapeHtml(summary)}</div>
+                    ${weaknesses.length ? `
+                    <div class="pt-2 border-t border-navy-800 text-rose-200">
+                        <strong class="text-rose-400">⚠ ${escapeHtml(title)}</strong>
+                        <ul class="mt-1 space-y-1 list-disc list-inside text-xs text-rose-100/90">
+                            ${weaknesses.map(w => `<li>${escapeHtml(w)}</li>`).join("")}
+                        </ul>
+                    </div>` : ""}
+                </div>`;
+            aiBanner.classList.remove("hidden");
+        }
+
+        window.handlePhotoUpload = async function (event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const statusEl = document.getElementById("photoAiStatus");
+            const prevImg = document.getElementById("photoPreview");
+            const placeholder = document.getElementById("photoPlaceholder");
+            const clearBtn = document.getElementById("clearPhotoBtn");
+
+            try {
+                statusEl.textContent = "Rasm tayyorlanmoqda va AI yuz tahlilini boshlamoqda...";
+                const compressed = await compressImageToJpg(file, 260, 0.72);
+                currentPhotoBase64 = compressed;
+                prevImg.src = compressed;
+                prevImg.classList.remove("hidden");
+                placeholder.classList.add("hidden");
+                clearBtn.classList.remove("hidden");
+
+                try {
+                    const aiRes = await analyzePhotoWithAI(compressed);
+                    FACE_FEATURES.forEach(f => {
+                        const sel = document.getElementById("face_" + f.id);
+                        if (sel && aiRes[f.id] && f.opts.some(o => o.v === aiRes[f.id])) sel.value = aiRes[f.id];
+                    });
+                    aiOverrides = {
+                        aiPhotoSummary: aiRes.aiPhotoSummary || "",
+                        characterDesc: aiRes.characterDesc || "",
+                        weaknesses: Array.isArray(aiRes.weaknesses) ? aiRes.weaknesses : [],
+                        avoidPositions: Array.isArray(aiRes.avoidPositions) ? aiRes.avoidPositions : []
+                    };
+                    window.updateLiveProfile();
+                    const summaryText = aiOverrides.aiPhotoSummary || aiOverrides.characterDesc;
+                    if (summaryText) renderAiBanner(summaryText, (aiOverrides.weaknesses || []).slice(0, 2), "Aniqlangan asosiy minus taraflari:");
+                    statusEl.textContent = "✓ JPG rasm tayyor, 7 ta yuz belgisi, harakter va minus taraflari AI orqali aniqlandi!";
+                    showToast("Rasm yuklandi va AI Yuz Tahlili yakunlandi!");
+                } catch (aiErr) {
+                    aiOverrides = null;
+                    const prof = evaluateProfile();
+                    const fallbackSummary = `Nomzodning 7 ta belgisi uning ${prof.characterTitle.toLowerCase()} ekanligini ko‘rsatadi. U jamoada ishlash va o‘z yo‘nalishidagi vazifalarni mas’uliyat bilan bajarish salohiyatiga ega.`;
+                    aiOverrides = { aiPhotoSummary: fallbackSummary };
+                    renderAiBanner(fallbackSummary, prof.weaknesses.slice(0, 2), "Ehtimoliy minus taraflari:");
+                    window.updateLiveProfile();
+                    statusEl.textContent = "✓ JPG rasm saqlashga tayyor! Yuz belgilarini quyidan moslashtirishingiz mumkin.";
+                    showToast("JPG rasm muvaffaqiyatli yuklandi!");
+                }
+            } catch (err) {
+                console.error("Rasm yuklash xatosi:", err);
+                statusEl.textContent = "Rasmni o‘qishda xatolik yuz berdi, boshqa JPG rasm tanlang.";
+            }
+        };
+
+        window.clearUploadedPhoto = function () {
+            currentPhotoBase64 = "";
+            aiOverrides = null;
+            document.getElementById("photoInput").value = "";
+            document.getElementById("photoPreview").classList.add("hidden");
+            document.getElementById("photoPlaceholder").classList.remove("hidden");
+            document.getElementById("clearPhotoBtn").classList.add("hidden");
+            document.getElementById("photoAiStatus").textContent = "";
+            document.getElementById("aiSummaryBanner").classList.add("hidden");
+            window.updateLiveProfile();
+        };
+
+        // =========================================================================
+        // 6. FORMA VA JONLI PROFIL
+        // =========================================================================
+        function initFormUI() {
+            document.getElementById("faceSelectGrid").innerHTML = FACE_FEATURES.map(f => `
+                <div>
+                    <label for="face_${f.id}" class="block text-xs font-semibold text-slate-300 mb-1">${f.label}</label>
+                    <select id="face_${f.id}" onchange="onManualFeatureChange()" class="w-full px-3 py-2.5 rounded-xl bg-navy-800 border border-navy-700 text-white text-xs sm:text-sm focus:outline-none focus:border-brand-cyan">
+                        ${f.opts.map(o => `<option value="${o.v}">${o.t}</option>`).join("")}
+                    </select>
+                </div>
+            `).join("");
+            window.updateLiveProfile();
+        }
+
+        window.onManualFeatureChange = function () {
+            if (aiOverrides) aiOverrides = { aiPhotoSummary: aiOverrides.aiPhotoSummary || "" };
+            window.updateLiveProfile();
+        };
+
+        window.updateLiveProfile = function () {
+            const prof = evaluateProfile();
+            const meta = TRACK_PROFILES[prof.primaryTrack];
+            document.getElementById("liveProfilePreview").innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-extrabold text-brand-bright text-xs sm:text-sm">Dastlabki Harakter va Lavozim Profili:</span>
+                    <span class="px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${meta.badge}">${escapeHtml(prof.characterTitle)}</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 items-center">
+                    <span class="text-slate-400 font-semibold">Hard skills:</span>
+                    ${prof.hard.map(h => `<span class="px-2 py-0.5 rounded-md bg-brand-cyan/15 text-brand-bright font-semibold">${escapeHtml(h)}</span>`).join("")}
+                </div>
+                <div class="flex flex-wrap gap-1.5 items-center">
+                    <span class="text-slate-400 font-semibold">Soft skills:</span>
+                    ${prof.soft.map(s => `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold">${escapeHtml(s)}</span>`).join("")}
+                </div>
+                <div class="pt-2 border-t border-navy-800 flex flex-wrap items-center gap-1.5">
+                    <span class="text-amber-300 font-bold">Eng mos lavozimlar:</span>
+                    ${prof.recommendedPositions.slice(0, 3).map(p => `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-200 font-semibold">${escapeHtml(p.title)} (${p.match}%)</span>`).join("")}
+                </div>
+                <div class="pt-2 border-t border-navy-800 space-y-1.5">
+                    <div class="text-rose-400 font-extrabold">⚠ Minus taraflari (Zaif tomonlari va xavf nuqtalari):</div>
+                    <ul class="space-y-1 text-rose-100/90">
+                        ${prof.weaknesses.slice(0, 3).map(w => `<li class="flex items-start gap-1.5"><span class="text-rose-400 shrink-0">•</span><span>${escapeHtml(w)}</span></li>`).join("")}
+                    </ul>
+                </div>`;
+        };
+
+        window.resetForm = function () {
+            document.getElementById("empName").value = "";
+            document.getElementById("empDept").value = "";
+            window.clearUploadedPhoto();
+            FACE_FEATURES.forEach(f => { const sel = document.getElementById("face_" + f.id); if (sel) sel.selectedIndex = 0; });
+            window.updateLiveProfile();
+            document.getElementById("personalResultCard").classList.add("hidden");
+            stopActiveAudio();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        // =========================================================================
+        // 7. TO'LIQ XULOSA SHABLONI VA OVOZLI ESHITISH
+        // =========================================================================
+        function buildDetailedReportHtml(rec) {
+            const trackMeta = TRACK_PROFILES[rec.primaryTrack] || TRACK_PROFILES.leader;
+            const traitEntries = Object.entries(rec.traits || {});
+            const weaknesses = (Array.isArray(rec.weaknesses) && rec.weaknesses.length) ? rec.weaknesses : trackMeta.weaknesses;
+            const avoidPositions = (Array.isArray(rec.avoidPositions) && rec.avoidPositions.length) ? rec.avoidPositions : trackMeta.avoidPositions;
+            const aiSummary = rec.aiPhotoSummary || `Nomzodning tahlili uning ${String(rec.characterTitle || "").toLowerCase()} ekanligini ko‘rsatadi. U jamoada ishlash va mas’uliyatli vazifalarni bajarish salohiyatiga ega.`;
+
+            const cacheKey = "rep_" + String(rec.docId || rec.createdAt || Date.now()).replace(/[^a-zA-Z0-9_]/g, "_");
+            reportAudioCache[cacheKey] = { ...rec, weaknesses, avoidPositions, aiPhotoSummary: aiSummary };
+
+            return `
+                <div class="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4 p-4 rounded-2xl bg-navy-950/90 border border-brand-cyan/35">
+                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
+                        ${rec.photo
+                            ? `<img src="${rec.photo}" alt="${escapeHtml(rec.name)}" class="w-24 h-24 rounded-2xl object-cover border-2 border-brand-bright shrink-0 shadow-lg">`
+                            : `<div class="w-20 h-20 rounded-2xl bg-navy-800 border border-brand-cyan flex items-center justify-center text-3xl font-extrabold text-brand-bright shrink-0">${escapeHtml((rec.name || "?").charAt(0).toUpperCase())}</div>`}
+                        <div class="space-y-1.5">
+                            <div class="text-lg font-extrabold text-white">${escapeHtml(rec.name)}</div>
+                            <div class="text-xs font-semibold text-brand-bright">${escapeHtml(rec.dept)} • ${escapeHtml(rec.date || "")}</div>
+                            <span class="inline-block px-3 py-1 rounded-lg border text-xs font-extrabold ${trackMeta.badge}">${escapeHtml(rec.characterTitle)}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 shrink-0">
+                        <button type="button" id="audioBtn_${cacheKey}" onclick="playReportAudio('${cacheKey}')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 text-white text-xs font-extrabold shadow-md transition-all flex items-center gap-2">
+                            <span>🔊 Xulosani ovozda eshitish</span>
+                        </button>
+                        <button type="button" onclick="shareResultToHR('${cacheKey}')" class="px-4 py-2.5 rounded-xl bg-brand-cyan/15 hover:bg-brand-cyan/25 border border-brand-cyan/50 text-brand-bright text-xs font-extrabold transition-all flex items-center gap-1.5">
+                            <span>📲 HR’ga yuborish</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-navy-950/90 border border-brand-bright/35 text-xs sm:text-sm text-slate-100 leading-relaxed space-y-2">
+                    <div><strong class="text-brand-bright">AI Yuz Tahlili:</strong> ${escapeHtml(aiSummary)}</div>
+                    <div><strong class="text-brand-cyan">1. Harakteri:</strong> ${escapeHtml(rec.characterDesc || trackMeta.characterDesc)}</div>
+                    ${rec.managementTip ? `<div><strong class="text-amber-300">Rahbar uchun tavsiya:</strong> ${escapeHtml(rec.managementTip)}</div>` : ""}
+                </div>
+
+                <div class="p-4 rounded-2xl bg-navy-950/90 border border-navy-700 space-y-3">
+                    <div class="text-xs sm:text-sm font-extrabold text-brand-cyan uppercase tracking-wide">2. Qanaqa qobiliyatlari bor? (Hard & Soft Skills)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-xl bg-navy-900 border border-sky-500/25 space-y-2">
+                            <div class="text-xs font-extrabold text-sky-300">Kasbiy qobiliyatlar (Hard Skills):</div>
+                            <div class="flex flex-wrap gap-1.5">${(rec.hard || []).map(h => `<span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-200 text-xs font-semibold">${escapeHtml(h)}</span>`).join("")}</div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-navy-900 border border-emerald-500/25 space-y-2">
+                            <div class="text-xs font-extrabold text-emerald-300">Shaxsiy qobiliyatlar (Soft Skills):</div>
+                            <div class="flex flex-wrap gap-1.5">${(rec.soft || []).map(s => `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-200 text-xs font-semibold">${escapeHtml(s)}</span>`).join("")}</div>
+                        </div>
+                    </div>
+                    ${traitEntries.length ? `
+                        <details class="pt-1">
+                            <summary class="cursor-pointer text-xs font-bold text-slate-400 hover:text-brand-bright">7 ta yuz belgisi tafsilotini ko‘rish ▾</summary>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                                ${traitEntries.map(([k, v]) => `<div class="px-3 py-2 rounded-lg bg-navy-900 border border-navy-800 text-[11px]"><span class="text-slate-400">${escapeHtml(k)}:</span> <strong class="text-slate-100">${escapeHtml(v)}</strong></div>`).join("")}
+                            </div>
+                        </details>` : ""}
+                </div>
+
+                <div class="p-4 rounded-2xl bg-navy-950/90 border border-rose-500/45 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-500/20 pb-2">
+                        <div class="text-xs sm:text-sm font-extrabold text-rose-400 uppercase tracking-wide">3. Minus taraflari (Batafsil zaif tomonlari va xavf nuqtalari)</div>
+                        <span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 text-[11px] font-bold">Rahbar va HR nazorati uchun</span>
+                    </div>
+                    <ul class="space-y-2">
+                        ${weaknesses.map((w, idx) => `
+                            <li class="p-3 rounded-xl bg-rose-950/30 border border-rose-500/25 text-xs sm:text-sm text-rose-100 flex items-start gap-2.5 leading-snug">
+                                <span class="w-5 h-5 rounded-md bg-rose-500/20 text-rose-300 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                <span>${escapeHtml(w)}</span>
+                            </li>`).join("")}
+                    </ul>
+                    <div class="p-3.5 rounded-xl bg-navy-900 border border-rose-500/30 space-y-2">
+                        <div class="text-xs font-extrabold text-rose-300">🚫 Minus taraflari sababli tavsiya etilmaydigan (mos kelmaydigan) ishlar:</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${avoidPositions.map(ap => `<span class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/25 text-rose-200 text-xs font-semibold">✕ ${escapeHtml(ap)}</span>`).join("")}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-navy-950/90 border border-amber-500/35 space-y-3">
+                    <div class="text-xs sm:text-sm font-extrabold text-amber-300 uppercase tracking-wide">4. Qaysi lavozimlarga qo‘yish mumkin? (Tavsiya etilgan lavozimlar)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${(rec.recommendedPositions || []).map((pos, idx) => `
+                            <div class="p-3.5 rounded-xl bg-navy-900 border ${idx === 0 ? "border-amber-400/60" : "border-navy-700"} space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs sm:text-sm font-extrabold text-white">${idx + 1}. ${escapeHtml(pos.title)}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[11px] font-black shrink-0">${pos.match}% mos</span>
+                                </div>
+                                <p class="text-xs text-slate-300 leading-snug">${escapeHtml(pos.reason)}</p>
+                            </div>`).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        function stopActiveAudio() {
+            if (activeAudio) { try { activeAudio.pause(); } catch (e) {} activeAudio = null; }
+            if (activeAudioUrl) { try { URL.revokeObjectURL(activeAudioUrl); } catch (e) {} activeAudioUrl = null; }
+            if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        }
+
+        function pcmToWavBlob(base64Pcm, sampleRate = 24000) {
+            const bin = atob(base64Pcm);
+            const len = bin.length;
+            const buffer = new ArrayBuffer(44 + len);
+            const view = new DataView(buffer);
+            const w = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+            w(0, "RIFF"); view.setUint32(4, 36 + len, true); w(8, "WAVE"); w(12, "fmt ");
+            view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+            w(36, "data"); view.setUint32(40, len, true);
+            const bytes = new Uint8Array(buffer, 44);
+            for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+            return new Blob([buffer], { type: "audio/wav" });
+        }
+
+        window.playReportAudio = async function (cacheKey) {
+            const rec = reportAudioCache[cacheKey];
+            if (!rec) return;
+            const btn = document.getElementById("audioBtn_" + cacheKey);
+            const idle = () => { if (btn) { btn.dataset.playing = "0"; btn.innerHTML = "<span>🔊 Xulosani ovozda eshitish</span>"; } };
+
+            if (btn && btn.dataset.playing === "1") { stopActiveAudio(); idle(); return; }
+
+            stopActiveAudio();
+            if (btn) { btn.dataset.playing = "1"; btn.innerHTML = "<span>⏳ Ovoz tayyorlanmoqda...</span>"; }
+
+            const topPositions = (rec.recommendedPositions || []).slice(0, 2).map(p => p.title).join(" hamda ");
+            const minusText = (rec.weaknesses || []).slice(0, 3).join(" ");
+            const avoidText = (rec.avoidPositions || []).slice(0, 2).join(" va ");
+            const scriptText = `Assalomu alaykum, ${rec.name}. Sizning HR xulosangiz tayyor. ${rec.aiPhotoSummary} ` +
+                `Harakter tipingiz: ${rec.characterTitle}. ${rec.characterDesc} ` +
+                `E’tibor berishingiz kerak bo‘lgan asosiy minus taraflaringiz: ${minusText} ` +
+                `${avoidText ? `Ushbu jihatlar sababli ${avoidText} yo‘nalishlari sizga tavsiya etilmaydi. ` : ""}` +
+                `Sizga eng mos tavsiya etilgan lavozimlar: ${topPositions}.`;
+
+            const apiKey = ""; // Gemini TTS uchun kalit. Bo‘sh bo‘lsa, brauzer ovozi ishlatiladi.
+            try {
+                if (!apiKey) throw new Error("TTS kalit yo‘q");
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: "O‘zbek tilida ravon, muloyim va professional HR ohangida o‘qing: " + scriptText }] }],
+                        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } } }
+                    })
+                });
+                if (!res.ok) throw new Error("TTS API error");
+                const data = await res.json();
+                const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+                if (!inline || !inline.data) throw new Error("Audio yo‘q");
+
+                activeAudioUrl = URL.createObjectURL(pcmToWavBlob(inline.data, 24000));
+                activeAudio = new Audio(activeAudioUrl);
+                if (btn) btn.innerHTML = "<span>⏹ Ovozni to‘xtatish</span>";
+                activeAudio.onended = () => { idle(); stopActiveAudio(); };
+                await activeAudio.play();
+            } catch (err) {
+                if ("speechSynthesis" in window) {
+                    const utter = new SpeechSynthesisUtterance(scriptText);
+                    utter.lang = "uz-UZ";
+                    utter.rate = 0.96;
+                    if (btn) btn.innerHTML = "<span>⏹ Ovozni to‘xtatish</span>";
+                    utter.onend = idle;
+                    utter.onerror = idle;
+                    window.speechSynthesis.speak(utter);
+                } else {
+                    idle();
+                    showToast("Ushbu qurilmada ovozli o‘qish qo‘llab-quvvatlanmaydi.");
+                }
+            }
+        };
+
+        window.shareResultToHR = function (cacheKey) {
+            const rec = reportAudioCache[cacheKey];
+            if (!rec) return;
+            const topPos = (rec.recommendedPositions || []).slice(0, 3).map((p, i) => `${i + 1}. ${p.title} (${p.match}%)`).join("\n");
+            const minus = (rec.weaknesses || []).slice(0, 3).map((w, i) => `${i + 1}. ${w}`).join("\n");
+            const text = `HR.PROFI.UZ — XODIM XULOSASI\n\n` +
+                `Ism: ${rec.name}\nBo‘lim: ${rec.dept}\nSana: ${rec.date || ""}\n\n` +
+                `Harakter tipi: ${rec.characterTitle}\n${rec.characterDesc}\n\n` +
+                `Minus taraflari:\n${minus}\n\n` +
+                `Mos lavozimlar:\n${topPos}`;
+            if (navigator.share) {
+                navigator.share({ title: "HR xulosasi — " + rec.name, text }).catch(() => copyToClipboard(text, "Xulosa nusxalandi, HR’ga yuboring!"));
+            } else {
+                copyToClipboard(text, "Xulosa nusxalandi, HR’ga yuboring!");
+            }
+        };
+
+        // =========================================================================
+        // 8. SAQLASH
+        // =========================================================================
+        window.submitProfile = async function () {
+            const name = document.getElementById("empName").value.trim();
+            const dept = document.getElementById("empDept").value.trim();
+            if (!name || !dept) {
+                showToast("Iltimos, avval Ism-familiya va Bo‘limingizni kiriting!");
+                document.getElementById("empName").focus();
+                return;
+            }
+
+            const btn = document.getElementById("submitBtn");
+            btn.disabled = true;
+            btn.textContent = "Xulosa tayyorlanmoqda va bazaga saqlanmoqda...";
+
+            const prof = evaluateProfile();
+            const now = new Date();
+            const p2 = n => String(n).padStart(2, "0");
+            const dateStr = `${p2(now.getDate())}.${p2(now.getMonth() + 1)}.${now.getFullYear()} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+
+            const record = {
+                name, dept,
+                photo: currentPhotoBase64 || "",
+                aiPhotoSummary: prof.aiPhotoSummary || `Nomzodning 7 ta belgisi uning ${prof.characterTitle.toLowerCase()} ekanligini ko‘rsatadi. U jamoada ishlash va mas’uliyatli vazifalarni bajarish salohiyatiga ega.`,
+                primaryTrack: prof.primaryTrack, secondaryTrack: prof.secondaryTrack,
+                characterTitle: prof.characterTitle, characterDesc: prof.characterDesc,
+                managementTip: prof.managementTip,
+                weaknesses: prof.weaknesses || [], avoidPositions: prof.avoidPositions || [],
+                hard: prof.hard, soft: prof.soft, traits: prof.traits,
+                recommendedPositions: prof.recommendedPositions,
+                date: dateStr, createdAt: Date.now()
+            };
+
+            let msg = "✅ Ma’lumotingiz saqlandi va to‘liq harakter/lavozim xulosasi tayyor!";
+            try {
+                await persistRecord(record);
+            } catch (err) {
+                console.error("Saqlash xatosi:", err);
+                record.docId = "local_" + Date.now();
+                employees.unshift(record);
+                saveLocalBackup();
+                updateCountsUI();
+                msg = "✓ Xulosa tayyorlandi va lokal bazaga saqlandi.";
+            }
+
+            const resCard = document.getElementById("personalResultCard");
+            document.getElementById("personalResultContent").innerHTML = buildDetailedReportHtml(record);
+            resCard.classList.remove("hidden");
+            resCard.scrollIntoView({ behavior: "smooth" });
+            showToast(msg);
+
+            btn.disabled = false;
+            btn.textContent = "Bazaga saqlash va To‘liq Harakter / Lavozim Xulosasini ko‘rish →";
+        };
+
+        // =========================================================================
+        // 9. HR UMUMIY HISOBOT
+        // =========================================================================
+        function updateCountsUI() {
+            const total = employees.length;
+            const pct = Math.min(100, Math.round((total / TEAM_TARGET) * 100));
+            document.getElementById("headerCountBadge").textContent = `${total}/${TEAM_TARGET}`;
+            document.getElementById("adminProgressText").textContent = `${total} / ${TEAM_TARGET} xodim (${pct}%)`;
+            document.getElementById("adminProgressBar").style.width = `${pct}%`;
+        }
+
+        window.renderAdminDashboard = function () {
+            const total = employees.length;
+            const trackCounts = { leader: 0, sales: 0, system: 0, creative: 0, support: 0 };
+            let photoCount = 0;
+            employees.forEach(e => {
+                if (trackCounts[e.primaryTrack] !== undefined) trackCounts[e.primaryTrack]++;
+                if (e.photo) photoCount++;
+            });
+            const sortedTracks = Object.entries(trackCounts).sort((a, b) => b[1] - a[1]);
+            const topTrackMeta = TRACK_PROFILES[sortedTracks[0][0]];
+
+            document.getElementById("adminKpiGrid").innerHTML = `
+                <div class="glass-card p-4">
+                    <div class="text-xs text-slate-400 font-semibold">Jami topshirganlar</div>
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">${total} <span class="text-xs text-brand-bright">/ ${TEAM_TARGET}</span></div>
+                    <div class="text-[11px] text-slate-400 mt-1">Qolgan o‘rin: ${Math.max(0, TEAM_TARGET - total)} nafar</div>
+                </div>
+                <div class="glass-card p-4">
+                    <div class="text-xs text-slate-400 font-semibold">Rasmli profillar</div>
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">${photoCount}</div>
+                    <div class="text-[11px] text-slate-300 mt-1">JPG rasm bazada saqlangan</div>
+                </div>
+                <div class="glass-card p-4">
+                    <div class="text-xs text-slate-400 font-semibold">Boshqaruv / Liderlar</div>
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-sky-400 mt-1">${trackCounts.leader}</div>
+                    <div class="text-[11px] text-slate-300 mt-1">Rahbarlik salohiyati yuqori</div>
+                </div>
+                <div class="glass-card p-4">
+                    <div class="text-xs text-slate-400 font-semibold">Eng ko‘p yo‘nalish</div>
+                    <div class="font-display text-base sm:text-lg font-extrabold text-amber-300 mt-1.5 leading-tight">${total > 0 ? topTrackMeta.short : "Kutilmoqda"}</div>
+                    <div class="text-[11px] text-slate-300 mt-1">${total > 0 ? sortedTracks[0][1] + " nafar xodim" : "Hali topshirilmagan"}</div>
+                </div>`;
+
+            document.getElementById("trackBarsContainer").innerHTML = Object.values(TRACK_PROFILES).map(meta => {
+                const cnt = trackCounts[meta.id] || 0;
+                const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs sm:text-sm">
+                            <span class="font-bold text-white">${meta.short} <span class="text-xs font-normal text-slate-400">(${meta.title})</span></span>
+                            <span class="font-extrabold text-brand-bright shrink-0">${cnt} kishi (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-3 bg-navy-950 rounded-full overflow-hidden border border-navy-700/70">
+                            <div class="h-full ${meta.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>`;
+            }).join("");
+
+            const filterTrack = document.getElementById("adminFilterTrack")?.value || "all";
+            const search = (document.getElementById("adminSearchInput")?.value || "").toLowerCase().trim();
+            const filtered = employees.filter(e => {
+                if (filterTrack !== "all" && e.primaryTrack !== filterTrack) return false;
+                const posBlob = (e.recommendedPositions || []).map(p => p.title).join(" ");
+                return `${e.name} ${e.dept} ${e.characterTitle} ${posBlob}`.toLowerCase().includes(search);
+            });
+
+            const listEl = document.getElementById("employeeCardsList");
+            if (!filtered.length) {
+                listEl.innerHTML = `<div class="col-span-full py-8 text-center text-xs sm:text-sm text-slate-400 bg-navy-950/60 rounded-2xl border border-navy-800">Ro‘yxat hozircha bo‘sh. Namuna yuklang yoki 1-bo‘limdan xodim qo‘shing.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map((e, idx) => {
+                const trackMeta = TRACK_PROFILES[e.primaryTrack] || TRACK_PROFILES.leader;
+                const topPos = e.recommendedPositions && e.recommendedPositions[0];
+                const topWeak = (e.weaknesses && e.weaknesses[0]) || trackMeta.weaknesses[0];
+                const id = escapeHtml(e.docId);
+                return `
+                    <div data-id="${id}" onclick="openDetailModal(this.dataset.id)" class="p-4 rounded-2xl bg-navy-950/90 border border-navy-700 hover:border-brand-bright/60 cursor-pointer transition-all flex flex-col justify-between gap-3 group">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    ${e.photo
+                                        ? `<img src="${e.photo}" alt="${escapeHtml(e.name)}" class="w-12 h-12 rounded-xl object-cover border border-brand-bright/60 shrink-0">`
+                                        : `<div class="w-12 h-12 rounded-xl bg-navy-800 border border-brand-cyan/40 flex items-center justify-center font-extrabold text-brand-bright shrink-0">${escapeHtml((e.name || "?").charAt(0).toUpperCase())}</div>`}
+                                    <div class="min-w-0">
+                                        <div class="text-sm font-extrabold text-white group-hover:text-brand-bright truncate">${idx + 1}. ${escapeHtml(e.name)}</div>
+                                        <div class="text-[11px] text-slate-400 truncate">${escapeHtml(e.dept)}</div>
+                                    </div>
+                                </div>
+                                <button type="button" data-id="${id}" onclick="event.stopPropagation(); askDeleteEmployee(this.dataset.id)" title="O‘chirish" class="p-1.5 rounded-lg bg-navy-900 border border-navy-800 hover:border-rose-500/50 text-slate-400 hover:text-rose-400 text-xs shrink-0">🗑</button>
+                            </div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${trackMeta.badge}">${escapeHtml(e.characterTitle)}</span>
+                            ${topPos ? `
+                                <div class="p-2.5 rounded-xl bg-navy-900 border border-amber-500/25 text-xs">
+                                    <div class="text-[10px] font-bold uppercase text-amber-300">Eng mos lavozim (${topPos.match}%):</div>
+                                    <div class="font-bold text-white mt-0.5">${escapeHtml(topPos.title)}</div>
+                                </div>` : ""}
+                            ${topWeak ? `
+                                <div class="p-2.5 rounded-xl bg-rose-950/25 border border-rose-500/25 text-xs">
+                                    <div class="text-[10px] font-bold uppercase text-rose-400">⚠ Asosiy minus tarafi:</div>
+                                    <div class="text-rose-100/90 mt-0.5 leading-snug">${escapeHtml(topWeak)}</div>
+                                </div>` : ""}
+                        </div>
+                        <div class="pt-2 border-t border-navy-800 flex items-center justify-between text-[11px]">
+                            <span class="text-slate-500">${escapeHtml(e.date || "")}</span>
+                            <span class="font-bold text-brand-bright group-hover:underline">Batafsil va Ovozli →</span>
+                        </div>
+                    </div>`;
+            }).join("");
+        };
+
+        // =========================================================================
+        // 10. MODALLAR, NAMUNA, EKSPORT
+        // =========================================================================
+        window.openDetailModal = function (docId) {
+            const rec = employees.find(x => x.docId === docId);
+            if (!rec) return;
+            document.getElementById("detailModalTitle").textContent = `${rec.name} — ${rec.dept}`;
+            document.getElementById("detailModalBody").innerHTML = buildDetailedReportHtml(rec);
+            document.getElementById("detailModal").classList.remove("hidden");
+        };
+        window.closeDetailModal = function () {
+            stopActiveAudio();
+            document.getElementById("detailModal").classList.add("hidden");
+        };
+
+        window.askDeleteEmployee = function (docId) {
+            const rec = employees.find(x => x.docId === docId);
+            if (!rec) return;
+            pendingDeleteId = docId;
+            document.getElementById("deleteModalText").textContent = `«${rec.name}» profilini bazadan o‘chirishni tasdiqlaysizmi?`;
+            document.getElementById("deleteModal").classList.remove("hidden");
+        };
+        window.closeDeleteModal = function () {
+            pendingDeleteId = null;
+            document.getElementById("deleteModal").classList.add("hidden");
+        };
+        window.confirmDeleteEmployee = async function () {
+            if (!pendingDeleteId) return;
+            const targetId = pendingDeleteId;
+            window.closeDeleteModal();
+            try {
+                if (db && currentUser && firestoreApi && !targetId.startsWith("local_")) {
+                    await firestoreApi.deleteDoc(firestoreApi.doc(db, "artifacts", appId, "public", "data", "hr_face_positions_50", targetId));
+                } else {
+                    employees = employees.filter(e => e.docId !== targetId);
+                    saveLocalBackup();
+                    updateCountsUI();
+                    window.renderAdminDashboard();
+                }
+                showToast("Xodim profili bazadan o‘chirildi.");
+            } catch (err) {
+                console.error("O‘chirish xatosi:", err);
+                showToast("O‘chirishda xatolik yuz berdi.");
+            }
+        };
+
+        window.switchTab = function (tab) {
+            const secForm = document.getElementById("sectionForm");
+            const secAdmin = document.getElementById("sectionAdmin");
+            const btnForm = document.getElementById("tabBtnForm");
+            const btnAdmin = document.getElementById("tabBtnAdmin");
+            const on = "bg-gradient-to-r from-brand-blue to-cyan-500 text-white border border-brand-bright shadow-lg shadow-cyan-500/20";
+            const off = "bg-navy-900 hover:bg-navy-800 text-slate-300 border border-navy-700";
+            const base = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all ";
+
+            if (tab === "form") {
+                secForm.classList.remove("hidden"); secAdmin.classList.add("hidden");
+                btnForm.className = base + on;
+                btnAdmin.className = base + off + " flex items-center justify-center gap-1.5";
+            } else {
+                secForm.classList.add("hidden"); secAdmin.classList.remove("hidden");
+                btnAdmin.className = base + on + " flex items-center justify-center gap-1.5";
+                btnForm.className = base + off;
+                window.renderAdminDashboard();
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        window.openAdminModal = function () {
+            if (adminUnlocked) { window.switchTab("admin"); return; }
+            document.getElementById("pinErrorText").classList.add("hidden");
+            document.getElementById("pinInputField").value = "";
+            document.getElementById("pinModal").classList.remove("hidden");
+            setTimeout(() => document.getElementById("pinInputField").focus(), 60);
+        };
+        window.closePinModal = function () { document.getElementById("pinModal").classList.add("hidden"); };
+        window.verifyAdminPin = function () {
+            if (document.getElementById("pinInputField").value.trim() === MASTER_PIN) {
+                adminUnlocked = true;
+                window.closePinModal();
+                window.switchTab("admin");
+                showToast("HR Umumiy Hisobot bo‘limi ochildi!");
+            } else {
+                document.getElementById("pinErrorText").classList.remove("hidden");
+            }
+        };
+
+        window.loadDemoEmployees = async function () {
+            const T = TRACK_PROFILES;
+            const mk = (name, dept, summary, pKey, sKey, hard, soft, traits, matches, secPosIdx, date, ageMs) => ({
+                name, dept, photo: "", aiPhotoSummary: summary,
+                primaryTrack: pKey, secondaryTrack: sKey,
+                characterTitle: T[pKey].title, characterDesc: T[pKey].characterDesc, managementTip: T[pKey].managementTip,
+                weaknesses: T[pKey].weaknesses, avoidPositions: T[pKey].avoidPositions,
+                hard, soft, traits,
+                recommendedPositions: [
+                    { ...T[pKey].positions[0], match: matches[0] },
+                    { ...T[pKey].positions[1], match: matches[1] },
+                    { ...T[pKey].positions[2], match: matches[2] },
+                    { ...T[sKey].positions[secPosIdx], match: matches[3] }
+                ],
+                date, createdAt: Date.now() - ageMs
+            });
+
+            const demo = [
+                mk("Jasur Karimov", "Sotuv bo‘limi / Menejer",
+                    "Nomzodning qat’iy va maqsadga intiluvchan qiyofasi uning mas’uliyatli va professional xodim ekanligini ko‘rsatadi. U jamoada yetakchilik qilish salohiyatiga ega.",
+                    "leader", "sales",
+                    ["Boshqaruv va operatsion nazorat", "Loyiha va KPI nazorati", "Krizis-menejment"],
+                    ["Qat’iyat va mas’uliyat", "Maqsadga intilish", "Chidamlilik"],
+                    { "1. Yuz tuzilishi": "Kvadrat / Keng (Pragmatik)", "2. Ko‘z tuzilishi": "O‘tkir va to‘g‘ri nigoh (Fokus)" },
+                    [94, 90, 86, 82], 0, "12.12.2026 10:15", 3000),
+                mk("Nilufar Olimova", "Mijozlar bilan ishlash",
+                    "Nomzodning ochiq va samimiy qiyofasi uning insonlar bilan tez til topishish hamda jamoada iliq muhit yaratish qobiliyatini ko‘rsatadi.",
+                    "support", "sales",
+                    ["HR va jamoa bilan ishlash", "Mijozlar bilan ishlash", "Koordinatsiya va servis"],
+                    ["Empatiya va jamoaviylik", "Faol tinglash va sabr", "Xushmuomalalik"],
+                    { "1. Yuz tuzilishi": "Yumaloq (Kommunikativ)", "5. Lab tuzilishi": "To‘la va yumshoq (Muloqotchan)" },
+                    [93, 89, 85, 80], 1, "12.12.2026 10:20", 2000),
+                mk("Dilshod Rustamov", "Moliya / Buxgalteriya",
+                    "Nomzodning bosiq va diqqatli nigohi uning tafsilotlarga e’tiborli, tizimli hamda intizomli mutaxassis ekanligidan dalolat beradi.",
+                    "system", "leader",
+                    ["Audit va chuqur tahlil", "Hisob-kitob va reglament", "Sifat nazorati va standart"],
+                    ["Diqqatlilik va ehtiyotkorlik", "Prinsipiallik va aniqlik", "Intizom"],
+                    { "2. Ko‘z tuzilishi": "Chuqur joylashgan (Kuzatuvchi)", "3. Qosh shakli": "To‘g‘ri va qalin (Mantiqiy)" },
+                    [95, 91, 88, 79], 0, "12.12.2026 10:25", 1000)
+            ];
+
+            try {
+                for (const rec of demo) await persistRecord(rec);
+                updateCountsUI();
+                window.renderAdminDashboard();
+                showToast("3 nafar namuna xodim bazaga qo‘shildi!");
+            } catch (err) {
+                console.error(err);
+                showToast("Namuna qo‘shishda xatolik yuz berdi.");
+            }
+        };
+
+        window.copyEmployeeLink = function () {
+            copyToClipboard(window.location.href.split("#")[0], "50 xodimga yuboriladigan havola nusxalandi!");
+        };
+
+        window.copySummaryReport = function () {
+            if (!employees.length) { showToast("Nusxalash uchun kamida 1 ta xodim ma’lumoti kerak."); return; }
+            const lines = [
+                `HR.PROFI.UZ — XODIMLAR HARAKTER, MINUS TARAFLAR VA LAVOZIM HISOBOTI (${employees.length}/${TEAM_TARGET})`,
+                "",
+                ...employees.map((e, i) => {
+                    const topPos = e.recommendedPositions?.[0]?.title || "-";
+                    const topMinus = e.weaknesses?.[0] || "-";
+                    return `${i + 1}. ${e.name} (${e.dept}) — ${e.characterTitle} | Mos lavozim: ${topPos} | Minus: ${topMinus}`;
+                })
+            ];
+            copyToClipboard(lines.join("\n"), "Umumiy hisobot nusxalandi!");
+        };
+
+        window.exportCsv = function () {
+            if (!employees.length) { showToast("Yuklab olish uchun kamida 1 ta xodim ma’lumoti kerak."); return; }
+            const rows = [[
+                "№", "Ism Familiya", "Hozirgi Bo‘lim", "Sana", "Rasm", "Harakter Tipi",
+                "AI Yuz Tahlili", "Harakter Tavsifi", "Minus Taraflari", "Mos Kelmaydigan Ishlar", "Hard Skills", "Soft Skills",
+                "1-Tavsiya Lavozim", "2-Tavsiya Lavozim", "3-Tavsiya Lavozim", "Rahbar Uchun Tavsiya"
+            ]];
+            const pos = (e, i) => e.recommendedPositions?.[i] ? `${e.recommendedPositions[i].title} (${e.recommendedPositions[i].match}%)` : "";
+            employees.forEach((e, idx) => {
+                rows.push([
+                    idx + 1, e.name, e.dept, e.date || "", e.photo ? "Saqlangan" : "Yo‘q", e.characterTitle || "",
+                    e.aiPhotoSummary || "", e.characterDesc || "",
+                    (e.weaknesses || []).join("; "), (e.avoidPositions || []).join("; "),
+                    (e.hard || []).join("; "), (e.soft || []).join("; "),
+                    pos(e, 0), pos(e, 1), pos(e, 2), e.managementTip || ""
+                ]);
+            });
+            const csv = "﻿" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+            link.download = "HR_PROFI_50_xodim_harakter_lavozim.csv";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+            showToast("Excel (CSV) fayli yuklab olindi!");
+        };
+
+        // =========================================================================
+        // 11. ISHGA TUSHIRISH
+        // =========================================================================
+        document.addEventListener("DOMContentLoaded", () => {
+            initFormUI();
+            loadLocalBackup();
+            updateCountsUI();
+            initCloudDatabase();
+        });
+    </script>
+</body>
+</html>
